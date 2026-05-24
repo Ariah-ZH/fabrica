@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zirdok — Fábrica de Empresas</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0C0C0C;color:#F0EDE8;font-family:Georgia,serif;min-height:100vh;display:flex;flex-direction:column}
+button{cursor:pointer;font-family:Georgia,serif}
+input,select,textarea{font-family:Georgia,serif}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#0C0C0C}
+::-webkit-scrollbar-thumb{background:#2A2A2A;border-radius:3px}
+
+/* NAV */
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;border-bottom:1px solid #1A1A1A;background:#0E0E0E;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:16px}
+.brand-name{font-family:'Courier New',monospace;font-size:11px;letter-spacing:.3em;color:#C8A96E}
+.brand-divider{width:1px;height:20px;background:#2A2A2A}
+.brand-sub{font-size:12px;color:#555;letter-spacing:.1em}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{background:transparent;border:1px solid transparent;border-radius:6px;color:#555;padding:6px 14px;font-size:12px;display:flex;align-items:center;gap:6px;transition:all .15s}
+.nav-tab.active{background:#1A1A1A;border-color:#2A2A2A;color:#F0EDE8}
+.nav-tab:hover:not(.active){color:#AAA}
+.badge{background:#C8A96E;color:#000;border-radius:10px;padding:0 6px;font-size:10px;font-family:'Courier New',monospace}
+.btn-new{background:#C8A96E;border:none;border-radius:6px;color:#000;padding:8px 16px;font-size:12px;font-weight:bold;letter-spacing:.05em}
+
+/* MAIN */
+#main{display:flex;flex:1;min-height:0;overflow:hidden}
+.view{flex:1;overflow-y:auto;padding:32px;display:none}
+.view.active{display:block}
+
+/* CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:32px}
+.stat-card{background:#0E0E0E;border:1px solid #1E1E1E;border-radius:10px;padding:18px 20px}
+.stat-value{font-size:28px;font-family:'Courier New',monospace;margin-bottom:4px}
+.stat-label{font-size:11px;color:#555;letter-spacing:.1em;text-transform:uppercase}
+
+.section-title{font-size:11px;color:#555;letter-spacing:.2em;text-transform:uppercase;margin-bottom:16px}
+
+.empresa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.empresa-card{background:#0E0E0E;border:1px solid #1E1E1E;border-radius:12px;padding:20px;cursor:pointer;transition:border-color .2s,transform .15s}
+.empresa-card:hover{transform:translateY(-2px)}
+.empresa-card-header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.empresa-avatar{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#000;font-weight:bold;flex-shrink:0}
+.empresa-name{font-size:14px;color:#F0EDE8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empresa-industry{font-size:11px;color:#555}
+.fase-badge{border-radius:10px;padding:2px 10px;font-size:9px;font-family:'Courier New',monospace;display:inline-block;margin-bottom:10px}
+.progress-bar-wrap{height:3px;background:#1A1A1A;border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:2px;transition:width .4s}
+.empresa-dg{font-size:10px;color:#444;margin-top:8px}
+
+/* TWO COL DASHBOARD */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px}
+.panel{background:#0E0E0E;border:1px solid #1E1E1E;border-radius:12px;padding:24px}
+
+/* CIRCLES DISPLAY */
+.circles-wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;min-height:80px;align-items:center}
+.circle-item{cursor:pointer;text-align:center}
+.circle-label{font-size:11px;color:#AAA;text-align:center;max-width:90px;margin-top:4px}
+.circle-sub{font-size:10px;color:#555;font-family:'Courier New',monospace;text-align:center}
+
+/* FASE BAR */
+.fase-dist-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.fase-dist-id{font-family:'Courier New',monospace;font-size:10px;min-width:20px}
+.fase-dist-name{font-size:11px;color:#666;min-width:80px}
+.fase-dist-bar-wrap{flex:1;height:6px;background:#1A1A1A;border-radius:3px;overflow:hidden}
+.fase-dist-bar{height:100%;border-radius:3px;transition:width .4s}
+.fase-dist-count{font-family:'Courier New',monospace;font-size:11px;color:#555;min-width:16px}
+
+/* PENDING GRID */
+.pending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.pending-card{background:#111;border:1px solid #1E1E1E;border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.pending-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#000;font-weight:bold;flex-shrink:0}
+.pending-name{font-size:12px;color:#CCC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pending-count{font-size:11px;color:#E07B4A}
+
+/* DETAIL VIEW */
+#detail-view{flex:1;overflow-y:auto;display:none;flex-direction:column}
+#detail-view.active{display:flex}
+.detail-header{padding:24px 32px;border-bottom:1px solid #1A1A1A;background:#0E0E0E}
+.back-btn{background:none;border:none;color:#555;font-size:13px;margin-bottom:16px;display:flex;align-items:center;gap:6px;font-family:Georgia,serif}
+.back-btn:hover{color:#AAA}
+.detail-header-row{display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.detail-avatar{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#000;font-weight:bold;flex-shrink:0}
+.detail-title-block{flex:1;min-width:200px}
+.detail-name-row{display:flex;align-items:center;gap:12px;margin-bottom:4px;flex-wrap:wrap}
+.detail-name{font-size:22px;font-weight:400;color:#F0EDE8}
+.detail-industry{font-size:12px;color:#666}
+.detail-dg{font-size:11px;color:#555;margin-top:4px}
+.detail-actions{display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.btn-edit{background:#1A1A1A;border:1px solid #2A2A2A;border-radius:6px;color:#AAA;padding:7px 14px;font-size:11px}
+.btn-launch{background:#5BA89A;border:none;border-radius:6px;color:#000;padding:7px 14px;font-size:11px;font-weight:bold}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.info-card{background:#111;border:1px solid #1E1E1E;border-radius:8px;padding:14px}
+.info-card-label{font-size:9px;color:#444;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+.info-card-text{font-size:12px;color:#888;line-height:1.6}
+
+/* PHASE PROGRESS STRIP */
+.phase-strip{padding:16px 32px;border-bottom:1px solid #1A1A1A;display:flex;gap:8px;overflow-x:auto}
+.phase-strip-item{flex:1;min-width:80px;text-align:center}
+.phase-strip-name{font-size:9px;letter-spacing:.15em;margin-bottom:4px;font-family:'Courier New',monospace}
+.phase-strip-bar-wrap{height:4px;background:#1A1A1A;border-radius:2px;overflow:hidden}
+.phase-strip-bar{height:100%;border-radius:2px;transition:width .3s}
+.phase-strip-pct{font-size:9px;color:#444;margin-top:3px;font-family:'Courier New',monospace}
+
+/* PROCESS TRACKER */
+.tracker{padding:24px 32px;flex:1}
+.fase-block{margin-bottom:12px}
+.fase-header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-radius:10px;border:1px solid #1E1E1E;background:#0E0E0E;cursor:pointer;transition:all .2s;user-select:none}
+.fase-header.current{background:rgba(255,255,255,.02)}
+.fase-circle{width:36px;height:36px;border-radius:50%;border:1.5px solid;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-family:'Courier New',monospace;transition:background .3s}
+.fase-info{flex:1}
+.fase-name-row{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+.fase-name{font-size:12px;color:#F0EDE8;letter-spacing:.05em}
+.fase-sub{font-size:11px;color:#555}
+.current-badge{border-radius:10px;padding:1px 8px;font-size:9px;font-family:'Courier New',monospace}
+.fase-prog-row{display:flex;align-items:center;gap:8px}
+.fase-prog-bar-wrap{flex:1;height:3px;background:#1A1A1A;border-radius:2px}
+.fase-prog-bar{height:100%;border-radius:2px;transition:width .3s}
+.fase-prog-pct{font-size:10px;color:#555;font-family:'Courier New',monospace;min-width:32px}
+.fase-chevron{color:#333;font-size:12px;flex-shrink:0}
+
+.fase-body{border:1px solid #1E1E1E;border-top:none;border-radius:0 0 10px 10px;overflow:hidden;margin-top:-1px}
+.seccion-header{padding:10px 16px;background:#0A0A0A;border-top:1px solid #1A1A1A}
+.seccion-title{font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+
+.step-row{border-bottom:1px solid #1A1A1A}
+.step-row:last-child{border-bottom:none}
+.step-summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:background .15s;user-select:none}
+.step-summary:hover{background:#111}
+.step-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;transition:box-shadow .3s}
+.step-label{flex:1;font-size:12px}
+.step-resp{font-size:10px;color:#555;white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis}
+.step-date{font-size:10px;color:#555;font-family:'Courier New',monospace;white-space:nowrap}
+.step-chevron{color:#333;font-size:10px}
+.step-detail{padding:12px 16px 16px 36px;background:#0A0A0A;border-top:1px solid #1A1A1A;display:none}
+.step-detail.open{display:block}
+.step-detalle-text{font-size:11px;color:#555;margin-bottom:12px;line-height:1.6}
+.step-form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.field-label{font-size:9px;color:#444;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+.field-input{width:100%;background:#0C0C0C;border:1px solid #2A2A2A;border-radius:6px;color:#F0EDE8;font-size:11px;padding:9px 12px;outline:none;font-family:Georgia,serif}
+.field-textarea{min-height:48px;resize:vertical}
+select.field-input{cursor:pointer}
+
+/* STATUS BADGE */
+.status-badge{border-radius:20px;padding:2px 10px;font-size:10px;letter-spacing:.05em;white-space:nowrap;border:1px solid}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:#000000CC;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px}
+.modal-box{background:#141414;border:1px solid #2A2A2A;border-radius:12px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #1E1E1E}
+.modal-title{font-size:15px;color:#F0EDE8;letter-spacing:.05em}
+.modal-close{background:none;border:none;color:#555;font-size:18px;line-height:1}
+.modal-body{padding:24px}
+.form-field{margin-bottom:16px}
+.form-label{font-size:10px;color:#666;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+.form-input{width:100%;background:#0C0C0C;border:1px solid #2A2A2A;border-radius:6px;color:#F0EDE8;font-size:13px;padding:9px 12px;outline:none;font-family:Georgia,serif}
+.form-textarea{min-height:80px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.color-swatches{display:flex;gap:10px;flex-wrap:wrap}
+.color-swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border-color .15s}
+.color-swatch.selected{border-color:#FFF!important}
+.modal-footer{display:flex;gap:12px;justify-content:flex-end;margin-top:8px}
+.btn-cancel{background:transparent;border:1px solid #2A2A2A;border-radius:6px;color:#666;padding:9px 20px;font-size:13px;font-family:Georgia,serif}
+.btn-save{border:none;border-radius:6px;color:#000;padding:9px 20px;font-size:13px;font-weight:bold;letter-spacing:.05em;font-family:Georgia,serif}
+
+/* LANZADAS */
+.launched-card{background:#0E0E0E;border-radius:12px;padding:20px;cursor:pointer;position:relative;overflow:hidden}
+.launched-star-bg{position:absolute;top:12px;right:12px;font-size:20px;opacity:.15}
+.launched-badge{border-radius:6px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px}
+
+/* EQUIPO */
+.resp-list{display:flex;flex-direction:column;gap:10px}
+.resp-row{border:1px solid #1E1E1E;border-radius:10px;overflow:hidden}
+.resp-header{display:flex;align-items:center;gap:14px;padding:14px 20px;cursor:pointer;background:#0E0E0E;user-select:none}
+.resp-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;color:#000;font-weight:bold;flex-shrink:0}
+.resp-name{font-size:13px;color:#F0EDE8}
+.resp-rol{font-size:11px;color:#555}
+.resp-pending-badge{border-radius:20px;padding:2px 12px;font-size:11px;color:#E07B4A;background:#E07B4A22;border:1px solid #E07B4A44;font-family:'Courier New',monospace}
+.resp-actions{display:flex;gap:8px}
+.resp-btn{background:none;border:1px solid #2A2A2A;border-radius:4px;color:#555;padding:4px 10px;font-size:11px}
+.resp-body{background:#0A0A0A;border-top:1px solid #1A1A1A;padding:16px 20px;display:none}
+.resp-body.open{display:block}
+.resp-pending-list{display:flex;flex-direction:column;gap:8px}
+.resp-pending-item{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#111;border-radius:6px}
+.resp-pending-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.resp-pending-label{flex:1;min-width:0}
+.resp-pending-task{font-size:12px;color:#CCC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resp-pending-empresa{font-size:10px;color:#555}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="brand">
+    <span class="brand-name">ZIRDOK</span>
+    <div class="brand-divider"></div>
+    <span class="brand-sub">Fábrica de Empresas</span>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('dashboard')">▣ Dashboard</button>
+    <button class="nav-tab" onclick="showView('empresas')">◈ Empresas <span class="badge" id="badge-empresas">0</span></button>
+    <button class="nav-tab" onclick="showView('lanzadas')">★ Lanzadas <span class="badge" id="badge-lanzadas">0</span></button>
+    <button class="nav-tab" onclick="showView('equipo')">◉ Equipo</button>
+  </div>
+  <button class="btn-new" onclick="openNewEmpresaModal()">+ Nueva Empresa</button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- DASHBOARD -->
+  <div class="view active" id="view-dashboard">
+    <div class="stat-grid" id="stats-grid"></div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="section-title">Avance por empresa</div>
+        <div class="circles-wrap" id="circles-wrap"></div>
+      </div>
+      <div class="panel">
+        <div class="section-title">Distribución por fase</div>
+        <div id="fase-dist"></div>
+      </div>
+    </div>
+    <div id="pending-section" style="margin-bottom:32px;display:none">
+      <div class="panel">
+        <div class="section-title">Pendientes por responsable</div>
+        <div class="pending-grid" id="pending-grid"></div>
+      </div>
+    </div>
+    <div class="section-title">Empresas en proceso</div>
+    <div class="empresa-grid" id="dashboard-empresa-grid"></div>
+  </div>
+
+  <!-- EMPRESAS -->
+  <div class="view" id="view-empresas">
+    <div class="section-title" id="empresas-title"></div>
+    <div class="empresa-grid" id="empresas-grid"></div>
+  </div>
+
+  <!-- LANZADAS -->
+  <div class="view" id="view-lanzadas">
+    <div class="section-title" id="lanzadas-title"></div>
+    <div class="empresa-grid" id="lanzadas-grid"></div>
+  </div>
+
+  <!-- EQUIPO -->
+  <div class="view" id="view-equipo">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div class="section-title" id="equipo-title" style="margin:0"></div>
+      <button class="btn-new" onclick="openAddRespModal()">+ Agregar</button>
+    </div>
+    <div class="resp-list" id="resp-list"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="detail-view">
+    <div class="detail-header">
+      <button class="back-btn" onclick="backToDashboard()">← Volver al dashboard</button>
+      <div class="detail-header-row">
+        <div class="detail-avatar" id="det-avatar"></div>
+        <div class="detail-title-block">
+          <div class="detail-name-row">
+            <h2 class="detail-name" id="det-name"></h2>
+            <div id="det-fase-badge" class="fase-badge"></div>
+          </div>
+          <div class="detail-industry" id="det-industry"></div>
+          <div class="detail-dg" id="det-dg"></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <svg id="det-circle-svg" width="72" height="72" style="transform:rotate(-90deg)">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#1E1E1E" stroke-width="5"/>
+            <circle id="det-circle-arc" cx="36" cy="36" r="30" fill="none" stroke="#C8A96E" stroke-width="5" stroke-dasharray="188.5" stroke-dashoffset="188.5" stroke-linecap="round" style="transition:stroke-dashoffset .5s ease"/>
+            <text x="36" y="37" text-anchor="middle" dominant-baseline="middle" id="det-circle-text" style="fill:#F0EDE8;font-size:14px;font-family:Courier New;transform:rotate(90deg);transform-origin:36px 36px">0%</text>
+          </svg>
+          <div class="detail-actions">
+            <button class="btn-edit" onclick="openEditEmpresaModal()">✎ Editar info</button>
+            <button class="btn-launch" id="btn-launch" style="display:none" onclick="confirmLaunch()">★ Lanzar</button>
+          </div>
+        </div>
+      </div>
+      <div class="info-grid" id="det-info-grid"></div>
+    </div>
+    <div class="phase-strip" id="phase-strip"></div>
+    <div class="tracker" id="tracker"></div>
+  </div>
+
+</div>
+
+<!-- MODAL: Nueva/Editar Empresa -->
+<div class="modal-overlay" id="modal-empresa" style="display:none" onclick="closeModalOnBg(event,'modal-empresa')">
+  <div class="modal-box" style="max-width:620px">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-empresa-title">Nueva Empresa</div>
+      <button class="modal-close" onclick="closeModal('modal-empresa')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field"><div class="form-label">Nombre de la empresa</div><input class="form-input" id="emp-nombre" placeholder="Ej. Ariah Technologies"/></div>
+      <div class="form-field"><div class="form-label">Industria / Sector</div><input class="form-input" id="emp-industria" placeholder="Ej. Tecnología / IA"/></div>
+      <div class="form-field"><div class="form-label">Descripción</div><textarea class="form-input form-textarea" id="emp-descripcion" placeholder="¿Qué es y qué hace esta empresa?"></textarea></div>
+      <div class="form-field"><div class="form-label">Misión</div><textarea class="form-input form-textarea" style="min-height:60px" id="emp-mision" placeholder="¿Para qué existe?"></textarea></div>
+      <div class="form-field"><div class="form-label">Visión</div><textarea class="form-input form-textarea" style="min-height:60px" id="emp-vision" placeholder="¿Adónde va en 5 años?"></textarea></div>
+      <div class="form-field"><div class="form-label">Objetivo principal</div><textarea class="form-input form-textarea" style="min-height:60px" id="emp-objetivo" placeholder="Meta concreta a 12 meses"></textarea></div>
+      <div class="form-row">
+        <div class="form-field"><div class="form-label">Director General</div>
+          <select class="form-input" id="emp-dg"><option value="">Sin asignar</option></select>
+        </div>
+        <div class="form-field"><div class="form-label">Fecha de inicio</div><input type="date" class="form-input" id="emp-fecha"/></div>
+      </div>
+      <div class="form-field"><div class="form-label">Color identificador</div>
+        <div class="color-swatches" id="color-swatches"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal('modal-empresa')">Cancelar</button>
+        <button class="btn-save" id="btn-save-empresa" onclick="saveEmpresa()">Crear Empresa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Responsable -->
+<div class="modal-overlay" id="modal-resp" style="display:none" onclick="closeModalOnBg(event,'modal-resp')">
+  <div class="modal-box" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-resp-title">Nuevo Responsable</div>
+      <button class="modal-close" onclick="closeModal('modal-resp')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field"><div class="form-label">Nombre completo</div><input class="form-input" id="resp-nombre" placeholder="Nombre Apellido"/></div>
+      <div class="form-field"><div class="form-label">Rol / Posición</div><input class="form-input" id="resp-rol" placeholder="Ej. Director de Operaciones"/></div>
+      <div class="form-field"><div class="form-label">Color</div>
+        <div class="color-swatches" id="resp-color-swatches"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal('modal-resp')">Cancelar</button>
+        <button class="btn-save" id="btn-save-resp" onclick="saveResponsable()">Agregar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirmar lanzamiento -->
+<div class="modal-overlay" id="modal-launch" style="display:none" onclick="closeModalOnBg(event,'modal-launch')">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">Confirmar lanzamiento</div>
+      <button class="modal-close" onclick="closeModal('modal-launch')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:#888;font-size:13px;line-height:1.7;margin-bottom:20px" id="launch-confirm-text"></p>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal('modal-launch')">Cancelar</button>
+        <button class="btn-save" style="background:#5BA89A" onclick="doLaunch()">★ Confirmar lanzamiento</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ─────────────────────────────────────────────────────────────────────
+const COLORS = ["#C8A96E","#E07B4A","#5BA89A","#7B68C8","#C8516A","#4A9EE0","#A8C870","#C870A8","#70A8C8","#C8A070"];
+
+const PROCESS_TEMPLATE = [
+  {faseId:"00",faseName:"TESIS",faseLabel:"Antes de gastar un peso",color:"#C8A96E",secciones:[
+    {id:"00-A",titulo:"Modelo de Negocio",items:[
+      {id:"00-A-1",label:"Onepager interno completo",detalle:"Problema, solución, propuesta de valor, cliente objetivo, canal de venta, revenue model"},
+      {id:"00-A-2",label:"Segmento de cliente definido",detalle:"Perfil exacto: industria, tamaño, geografía, cargo del decisor, pain principal"},
+      {id:"00-A-3",label:"Propuesta de valor diferenciada",detalle:"¿Por qué nosotros y no la competencia?"},
+      {id:"00-A-4",label:"Revenue model documentado",detalle:"Suscripción, transacción, comisión, licencia, servicio."},
+    ]},
+    {id:"00-B",titulo:"Economía Unitaria",items:[
+      {id:"00-B-1",label:"CAC estimado",detalle:"Costo de Adquisición de Cliente"},
+      {id:"00-B-2",label:"LTV estimado",detalle:"Lifetime Value del cliente"},
+      {id:"00-B-3",label:"Margen bruto por cliente",detalle:"Precio menos costo directo. Debe ser >40%"},
+      {id:"00-B-4",label:"Punto de equilibrio calculado",detalle:"¿Cuántos clientes para cubrir costos fijos?"},
+    ]},
+    {id:"00-C",titulo:"Validación de Mercado",items:[
+      {id:"00-C-1",label:"Análisis de competencia (5 jugadores)",detalle:"Precios, debilidades, canales, posicionamiento"},
+      {id:"00-C-2",label:"Tamaño de mercado TAM/SAM/SOM",detalle:"Total, alcanzable y objetivo realista en 3 años"},
+      {id:"00-C-3",label:"3–5 entrevistas con prospectos reales",detalle:"Validar el problema antes de construir la solución"},
+      {id:"00-C-4",label:"Hipótesis de riesgo identificadas",detalle:"¿Qué suposiciones matan el negocio si son falsas?"},
+    ]},
+    {id:"00-D",titulo:"Decisión del Holding",items:[
+      {id:"00-D-1",label:"Presentación formal al consejo",detalle:"Deck de 10 slides aprobado"},
+      {id:"00-D-2",label:"Presupuesto de prueba de concepto aprobado",detalle:"Monto máximo para Fase 01"},
+      {id:"00-D-3",label:"KPIs de éxito para Fase 01 definidos",detalle:"¿Qué tiene que pasar en 60–90 días?"},
+      {id:"00-D-4",label:"Criterio de kill establecido",detalle:"¿Bajo qué condiciones cerramos el proyecto?"},
+    ]},
+  ]},
+  {faseId:"01",faseName:"CONCEPTO",faseLabel:"¿Esto funciona en el mundo real?",color:"#E07B4A",secciones:[
+    {id:"01-A",titulo:"Operación Mínima",items:[
+      {id:"01-A-1",label:"Equipo mínimo viable (1–3 personas)",detalle:"Solo lo indispensable: quien vende y quien entrega"},
+      {id:"01-A-2",label:"Producto/servicio mínimo definido",detalle:"La versión más simple que resuelve el problema"},
+      {id:"01-A-3",label:"Proceso de entrega manual documentado",detalle:"Está bien ser manual al inicio. Automatizar después."},
+      {id:"01-A-4",label:"Herramientas básicas configuradas",detalle:"WhatsApp, Excel, Drive. Sin software caro aún."},
+    ]},
+    {id:"01-B",titulo:"Primeras Ventas",items:[
+      {id:"01-B-1",label:"Lista de 20–50 prospectos calificados",detalle:"Nombres, empresa, cargo, contacto"},
+      {id:"01-B-2",label:"Script de venta y pitch de 5 min",detalle:"Problema → solución → prueba → llamada a la acción"},
+      {id:"01-B-3",label:"Primeras 3–10 ventas cerradas con pago",detalle:"Dinero real transferido. No promesas, no pilotos gratis."},
+      {id:"01-B-4",label:"Ciclo de venta documentado",detalle:"Días desde primer contacto al cierre, touchpoints, decisor"},
+    ]},
+    {id:"01-C",titulo:"Validación del Modelo",items:[
+      {id:"01-C-1",label:"Cliente paga el precio proyectado",detalle:"Si hay que bajar >30%, el modelo tiene un problema"},
+      {id:"01-C-2",label:"Margen real coincide con estimado",detalle:"Registrar costo real de entrega vs. hipótesis"},
+      {id:"01-C-3",label:"NPS o feedback de primeros clientes",detalle:"¿Recomendarían? ¿Renovarían?"},
+      {id:"01-C-4",label:"Hay repetición o referidos",detalle:"El mejor indicador de product-market fit"},
+    ]},
+    {id:"01-D",titulo:"Presencia Comercial Básica",items:[
+      {id:"01-D-1",label:"Web básica (si el canal lo requiere)",detalle:"Solo si el prospecto necesita googlear antes de responder"},
+      {id:"01-D-2",label:"LinkedIn de la empresa activo",detalle:"Perfil con descripción, logo y 2–3 posts"},
+      {id:"01-D-3",label:"Google Business configurado",detalle:"Para existir cuando alguien busca. 30 minutos de trabajo."},
+      {id:"01-D-4",label:"Deck comercial actualizado",detalle:"Con casos reales y resultados concretos de Fase 01"},
+    ]},
+  ]},
+  {faseId:"02",faseName:"FUNDACIÓN",faseLabel:"Construir la estructura correcta",color:"#5BA89A",secciones:[
+    {id:"02-A",titulo:"Estructura Legal y Fiscal",items:[
+      {id:"02-A-1",label:"Constitución de la empresa (SA de CV / LLC)",detalle:"Razón social, capital, socios, representante legal"},
+      {id:"02-A-2",label:"RFC, SAT, régimen fiscal definido",detalle:"Inscripción, selección de régimen, obligaciones claras"},
+      {id:"02-A-3",label:"Cuenta bancaria empresarial abierta",detalle:"Separar finanzas personales de las del negocio. No negociable."},
+      {id:"02-A-4",label:"Contratos base revisados (cliente/proveedor/empleado)",detalle:"Plantillas legales firmadas. No operar sin contratos."},
+      {id:"02-A-5",label:"Marca registrada (IMPI o USPTO)",detalle:"Nombre, logo, dominio asegurados"},
+    ]},
+    {id:"02-B",titulo:"Liderazgo y Organigrama",items:[
+      {id:"02-B-1",label:"Director General asignado",detalle:"Operador, no visionario. Ejecuta y rinde cuentas."},
+      {id:"02-B-2",label:"Descripción de puestos documentada",detalle:"Cada rol con responsabilidades, métricas y reporte"},
+      {id:"02-B-3",label:"Organigrama formal publicado",detalle:"Visible para todo el equipo. Actualizado cada 90 días."},
+      {id:"02-B-4",label:"Proceso de onboarding documentado",detalle:"Documentos, accesos, capacitación, primeros 30 días"},
+    ]},
+    {id:"02-C",titulo:"Procesos Core",items:[
+      {id:"02-C-1",label:"Proceso de venta documentado",detalle:"Desde prospección hasta firma. Etapas, tiempos, responsables."},
+      {id:"02-C-2",label:"Proceso de entrega/operación documentado",detalle:"Checklist, estándares, tiempos de respuesta"},
+      {id:"02-C-3",label:"Proceso de cobranza y facturación",detalle:"Cuándo se factura, cuándo se cobra, qué pasa si no pagan"},
+      {id:"02-C-4",label:"Proceso de atención a cliente",detalle:"Canal único definido. Cómo se resuelven quejas."},
+    ]},
+    {id:"02-D",titulo:"Identidad y Presencia",items:[
+      {id:"02-D-1",label:"Identidad visual completa",detalle:"Logo, colores, tipografía. Manual de marca básico."},
+      {id:"02-D-2",label:"Sitio web profesional (3–5 páginas)",detalle:"Home, servicios, nosotros, casos, contacto. SEO básico."},
+      {id:"02-D-3",label:"Redes sociales configuradas",detalle:"LinkedIn obligatorio. Bio completa, primeros 10 posts."},
+      {id:"02-D-4",label:"Material de ventas completo",detalle:"Deck, onepager, propuesta tipo, testimonios"},
+    ]},
+  ]},
+  {faseId:"03",faseName:"TRACCIÓN",faseLabel:"Motor de crecimiento encendido",color:"#7B68C8",secciones:[
+    {id:"03-A",titulo:"Estrategia Comercial",items:[
+      {id:"03-A-1",label:"Plan comercial anual aprobado por Holding",detalle:"Metas por mes, trimestre y año"},
+      {id:"03-A-2",label:"Proyecciones financieras a 12 meses",detalle:"P&L proyectado. Flujo de caja. Supuestos documentados."},
+      {id:"03-A-3",label:"Canales de adquisición priorizados (top 2–3)",detalle:"Medir CAC por canal. Apostar a los que funcionan."},
+      {id:"03-A-4",label:"Proceso de referidos activo",detalle:"Pedir referidos sistemáticamente a cada cliente satisfecho"},
+      {id:"03-A-5",label:"Alianzas estratégicas identificadas",detalle:"¿Quién ya tiene mi cliente y no es mi competencia?"},
+    ]},
+    {id:"03-B",titulo:"CRM y Controles Comerciales",items:[
+      {id:"03-B-1",label:"CRM implementado y en uso real",detalle:"HubSpot, Pipedrive o equivalente. Todo el pipeline en sistema."},
+      {id:"03-B-2",label:"Pipeline de ventas visible y actualizado",detalle:"Etapas claras, valor, probabilidad, fecha de cierre"},
+      {id:"03-B-3",label:"Forecast mensual de ventas",detalle:"Predicción de cierre para el mes en curso"},
+      {id:"03-B-4",label:"Proceso de seguimiento post-venta",detalle:"30, 60, 90 días después del cierre"},
+    ]},
+    {id:"03-C",titulo:"KPIs y Métricas",items:[
+      {id:"03-C-1",label:"Dashboard de KPIs operativo (semanal)",detalle:"Ventas, pipeline, clientes activos, churn, margen, NPS"},
+      {id:"03-C-2",label:"Reunión de resultados semanal (30 min)",detalle:"DG con equipo. ¿Qué pasó? ¿Qué bloquea? ¿Qué cambia?"},
+      {id:"03-C-3",label:"Reporte mensual al Holding (1 página)",detalle:"Resultados vs. meta, 3 logros, 3 problemas, 3 prioridades"},
+      {id:"03-C-4",label:"OKRs trimestrales definidos y medidos",detalle:"3 objetivos con 3 resultados clave cada uno"},
+    ]},
+    {id:"03-D",titulo:"Equipo y Capacitación",items:[
+      {id:"03-D-1",label:"Capacitación formal al equipo completo",detalle:"Onepager del negocio, uso de IA, procesos, cultura"},
+      {id:"03-D-2",label:"Sistema de IA integrado a operaciones (Ariah)",detalle:"Automatizaciones, agentes, flujos. Reducir trabajo manual."},
+      {id:"03-D-3",label:"Evaluaciones de desempeño trimestrales",detalle:"Métricas vs. resultados. Retroalimentación."},
+      {id:"03-D-4",label:"Cultura de accountability documentada",detalle:"Cada promesa en sistema. Cada tarea con fecha y responsable."},
+    ]},
+    {id:"03-E",titulo:"Marketing Activo",items:[
+      {id:"03-E-1",label:"Estrategia de contenido (2–4 posts/semana)",detalle:"LinkedIn + canal relevante. Casos de éxito, insights."},
+      {id:"03-E-2",label:"SEO básico activo",detalle:"Palabras clave objetivo, blog, link building"},
+      {id:"03-E-3",label:"Campañas pagadas (si el CAC lo justifica)",detalle:"Solo si el LTV soporta el CAC pagado"},
+      {id:"03-E-4",label:"3 casos de éxito documentados",detalle:"Cliente, problema, solución, resultado cuantificado"},
+    ]},
+  ]},
+  {faseId:"04",faseName:"SOLIDEZ",faseLabel:"La empresa se sostiene sola",color:"#C8516A",secciones:[
+    {id:"04-A",titulo:"Autonomía Operativa",items:[
+      {id:"04-A-1",label:"DG toma decisiones sin consultar al fundador",detalle:"Manual de autorización: qué decide el DG solo vs. Holding"},
+      {id:"04-A-2",label:"Equipo directivo completo y funcional",detalle:"Ventas, Operaciones, Finanzas y RRHH cubiertos"},
+      {id:"04-A-3",label:"Procesos 100% documentados en sistema",detalle:"Cualquier empleado puede encontrar cómo hacer cualquier cosa"},
+      {id:"04-A-4",label:"Plan de sucesión para posiciones clave",detalle:"Si el DG sale mañana, ¿quién lo cubre?"},
+    ]},
+    {id:"04-B",titulo:"Salud Financiera",items:[
+      {id:"04-B-1",label:"Rentabilidad neta positiva (3 meses consecutivos)",detalle:"Utilidad neta real, no ajustada, no proyectada"},
+      {id:"04-B-2",label:"Flujo de caja positivo",detalle:"La empresa se financia sola mes a mes"},
+      {id:"04-B-3",label:"Reserva de 3 meses de operación",detalle:"Colchón financiero. Política de caja mínima formalizada."},
+      {id:"04-B-4",label:"Reportes financieros mensuales (P&L, Balance, Flujo)",detalle:"Generados en los primeros 10 días del mes"},
+      {id:"04-B-5",label:"Presupuesto anual con revisión trimestral",detalle:"Real vs. presupuesto. Ajustar con fundamento."},
+    ]},
+    {id:"04-C",titulo:"Gobierno y Control",items:[
+      {id:"04-C-1",label:"Consejo de empresa activo (mensual)",detalle:"Holding + DG + 1 consejero externo"},
+      {id:"04-C-2",label:"Auditoría interna trimestral",detalle:"Revisión de procesos, controles, cumplimiento"},
+      {id:"04-C-3",label:"Auditoría externa anual",detalle:"Despacho externo. Dictamen limpio es objetivo."},
+      {id:"04-C-4",label:"Políticas internas documentadas",detalle:"RRHH, gastos, compras, viajes, accesos a sistemas"},
+    ]},
+    {id:"04-D",titulo:"Integración Zirdok",items:[
+      {id:"04-D-1",label:"Integrado a finanzas centrales del Holding",detalle:"Reporte consolidado en Zirdok Holdings"},
+      {id:"04-D-2",label:"Integrado a sistemas de IA (Ariah)",detalle:"Automatizaciones activas, agentes funcionando"},
+      {id:"04-D-3",label:"Integrado a servicios legales y RRHH centrales",detalle:"Legal (Roberto Vargas), RRHH compartido, gobernanza"},
+      {id:"04-D-4",label:"Marca posicionada dentro del portafolio",detalle:"Identidad propia + presencia en ecosistema Zirdok"},
+    ]},
+  ]},
+  {faseId:"05",faseName:"ESCALA",faseLabel:"Crecimiento estructurado e inteligente",color:"#4A9EE0",secciones:[
+    {id:"05-A",titulo:"Estrategia de Largo Plazo",items:[
+      {id:"05-A-1",label:"Plan estratégico 1 / 3 / 5 años",detalle:"Mercados, productos, equipo, revenue objetivo"},
+      {id:"05-A-2",label:"Revisión estratégica anual en consejo",detalle:"Off-site de 1 día. Revisar supuestos, competencia, oportunidades."},
+      {id:"05-A-3",label:"Criterios kill-or-scale formalizados",detalle:"Bajo qué métricas Holding acelera vs. desinvierte"},
+      {id:"05-A-4",label:"Roadmap de producto/servicio a 18 meses",detalle:"Nuevas líneas, mejoras, expansión de oferta"},
+    ]},
+    {id:"05-B",titulo:"Expansión de Mercado",items:[
+      {id:"05-B-1",label:"Nuevos segmentos o geografías identificados",detalle:"CDMX → nacional → internacional. Uno a la vez."},
+      {id:"05-B-2",label:"Canales de distribución adicionales",detalle:"Resellers, alianzas, franquicias"},
+      {id:"05-B-3",label:"Expansión de equipo planificada",detalle:"Plan de contratación por cada 30% de crecimiento"},
+      {id:"05-B-4",label:"Nuevas líneas de negocio evaluadas",detalle:"Upsell, cross-sell, nuevos productos al mismo cliente"},
+    ]},
+    {id:"05-C",titulo:"Capital y Estructura",items:[
+      {id:"05-C-1",label:"Valoración de la empresa actualizada",detalle:"Múltiplo de EBITDA o revenue. Actualizar cada 6 meses."},
+      {id:"05-C-2",label:"Estructura lista para inversión externa",detalle:"Cap table limpio, data room preparado, finanzas auditadas"},
+      {id:"05-C-3",label:"Deuda estratégica evaluada",detalle:"¿Tiene sentido apalancar para acelerar?"},
+      {id:"05-C-4",label:"Opciones de salida o liquidez analizadas",detalle:"Venta parcial, socio estratégico, fusión"},
+    ]},
+    {id:"05-D",titulo:"Innovación y Ventaja Competitiva",items:[
+      {id:"05-D-1",label:"Inversión en I+D o mejora continua",detalle:"% fijo del revenue destinado a mejorar producto/proceso"},
+      {id:"05-D-2",label:"Programa de retención del talento clave",detalle:"Equity, bonos, cultura, desarrollo"},
+      {id:"05-D-3",label:"Inteligencia competitiva activa",detalle:"Monitoreo trimestral de competidores"},
+      {id:"05-D-4",label:"Integración avanzada con ecosistema Zirdok",detalle:"Sinergias con otras empresas del portafolio"},
+    ]},
+  ]},
+];
+
+const RESPONSABLES_INIT = [
+  {id:"r1",nombre:"Julio Guerrero",rol:"Chief de Producción — Ariah",color:"#C8A96E"},
+  {id:"r2",nombre:"Elsi Taboada",rol:"DG Servicia",color:"#E07B4A"},
+  {id:"r3",nombre:"Víctor Ramírez",rol:"Operaciones — Servicia",color:"#5BA89A"},
+  {id:"r4",nombre:"Annel Mendoza",rol:"Asistente Personal — Zirdok Holdings",color:"#7B68C8"},
+  {id:"r5",nombre:"Débora Sacal",rol:"Finanzas",color:"#C8516A"},
+  {id:"r6",nombre:"Roberto Vargas",rol:"Legal",color:"#4A9EE0"},
+  {id:"r7",nombre:"Ismael Espino",rol:"Secretario de Gobernanza Corporativa",color:"#A8C870"},
+  {id:"r8",nombre:"Divyanshu",rol:"Líder de Desarrollo — Yanki",color:"#C870A8"},
+  {id:"r9",nombre:"Dulce Cole",rol:"DG Altavia",color:"#70A8C8"},
+  {id:"r10",nombre:"Hugo Márquez",rol:"ReclutAI / Servicia",color:"#C8A070"},
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = "zirdok_html_v1";
+let state = loadState();
+let currentView = "dashboard";
+let currentEmpresaId = null;
+let editingEmpresaId = null;
+let editingRespId = null;
+let selectedColor = "#C8A96E";
+let selectedRespColor = "#C8A96E";
+let openFases = {};
+let openSteps = {};
+let openResps = {};
+
+function loadState() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if(r) return JSON.parse(r); } catch{}
+  return { empresas: [], responsables: RESPONSABLES_INIT };
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function buildSteps() {
+  const s = {};
+  PROCESS_TEMPLATE.forEach(f => f.secciones.forEach(sec => sec.items.forEach(item => {
+    s[item.id] = { status:"pendiente", responsable:"", fecha:"", notas:"" };
+  })));
+  return s;
+}
+
+function calcProgress(steps) {
+  const all = Object.values(steps);
+  if(!all.length) return 0;
+  return Math.round(all.filter(s => s.status==="completado").length / all.length * 100);
+}
+function calcFaseProgress(steps, faseId) {
+  const f = PROCESS_TEMPLATE.find(x => x.faseId===faseId);
+  if(!f) return 0;
+  const ids = f.secciones.flatMap(s => s.items.map(i => i.id));
+  return ids.length ? Math.round(ids.filter(id => steps[id]?.status==="completado").length / ids.length * 100) : 0;
+}
+function getCurrentFase(steps) {
+  for(const f of PROCESS_TEMPLATE) {
+    const ids = f.secciones.flatMap(s => s.items.map(i => i.id));
+    if(!ids.every(id => steps[id]?.status==="completado")) return f.faseId;
+  }
+  return "LAUNCHED";
+}
+function getEmpresa(id) { return state.empresas.find(e => e.id===id); }
+function getResponsable(id) { return state.responsables.find(r => r.id===id); }
+
+const STATUS_MAP = {
+  pendiente: { color:"#555", bg:"#1A1A1A", icon:"◯", label:"Pendiente" },
+  "en progreso": { color:"#C8A96E", bg:"#1A1208", icon:"◑", label:"En Progreso" },
+  completado: { color:"#5BA89A", bg:"#081210", icon:"✓", label:"Completado" },
+  bloqueado: { color:"#C8516A", bg:"#140810", icon:"⊘", label:"Bloqueado" },
+};
+function statusBadge(status) {
+  const s = STATUS_MAP[status] || STATUS_MAP.pendiente;
+  return `<span class="status-badge" style="color:${s.color};background:${s.bg};border-color:${s.color}44">${s.icon} ${s.label}</span>`;
+}
+
+// ─── VIEW ROUTER ──────────────────────────────────────────────────────────────
+function showView(v) {
+  currentView = v;
+  currentEmpresaId = null;
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
+  document.getElementById('detail-view').classList.remove('active');
+  const vEl = document.getElementById('view-'+v);
+  if(vEl) vEl.classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const idx = ['dashboard','empresas','lanzadas','equipo'].indexOf(v);
+  if(idx>=0) tabs[idx].classList.add('active');
+  renderCurrentView();
+}
+
+function showDetail(id) {
+  currentEmpresaId = id;
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
+  document.getElementById('detail-view').classList.add('active');
+  renderDetail();
+}
+
+function backToDashboard() { showView('dashboard'); }
+
+function renderCurrentView() {
+  updateBadges();
+  if(currentView==='dashboard') renderDashboard();
+  else if(currentView==='empresas') renderEmpresasView();
+  else if(currentView==='lanzadas') renderLanzadasView();
+  else if(currentView==='equipo') renderEquipoView();
+}
+
+function updateBadges() {
+  document.getElementById('badge-empresas').textContent = state.empresas.filter(e=>!e.launched).length;
+  document.getElementById('badge-lanzadas').textContent = state.empresas.filter(e=>e.launched).length;
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const activas = state.empresas.filter(e=>!e.launched);
+  const lanzadas = state.empresas.filter(e=>e.launched);
+  const avg = activas.length ? Math.round(activas.reduce((a,e)=>a+calcProgress(e.steps),0)/activas.length) : 0;
+
+  document.getElementById('stats-grid').innerHTML = [
+    {label:"Empresas activas",value:activas.length,color:"#C8A96E"},
+    {label:"Lanzadas",value:lanzadas.length,color:"#5BA89A"},
+    {label:"Avance promedio",value:avg+"%",color:"#7B68C8"},
+    {label:"Total empresas",value:state.empresas.length,color:"#4A9EE0"},
+  ].map(s=>`<div class="stat-card"><div class="stat-value" style="color:${s.color}">${s.value}</div><div class="stat-label">${s.label}</div></div>`).join('');
+
+  // Circles
+  const cw = document.getElementById('circles-wrap');
+  if(!activas.length) {
+    cw.innerHTML = `<div style="color:#333;font-size:13px;text-align:center;padding:32px 0">Sin empresas activas.<br><span onclick="openNewEmpresaModal()" style="color:#C8A96E;cursor:pointer">+ Agregar empresa</span></div>`;
+  } else {
+    cw.innerHTML = activas.map(e => {
+      const pct = calcProgress(e.steps);
+      return `<div class="circle-item" onclick="showDetail('${e.id}')">
+        ${circleSVG(pct, e.color, 80, 6)}
+        <div class="circle-label">${e.nombre}</div>
+        <div class="circle-sub">F${e.faseActual||'00'}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Fase dist
+  const porFase = {};
+  activas.forEach(e => { const f=e.faseActual||'00'; porFase[f]=(porFase[f]||0)+1; });
+  const maxCount = Math.max(...Object.values(porFase),1);
+  document.getElementById('fase-dist').innerHTML = PROCESS_TEMPLATE.map(f => {
+    const cnt = porFase[f.faseId]||0;
+    return `<div class="fase-dist-row">
+      <span class="fase-dist-id" style="color:${f.color}">${f.faseId}</span>
+      <span class="fase-dist-name">${f.faseName}</span>
+      <div class="fase-dist-bar-wrap"><div class="fase-dist-bar" style="width:${cnt?(cnt/maxCount*100):0}%;background:${f.color}"></div></div>
+      <span class="fase-dist-count">${cnt}</span>
+    </div>`;
+  }).join('');
+
+  // Pendientes por responsable
+  const pendMap = {};
+  activas.forEach(e => {
+    Object.values(e.steps).forEach(s => {
+      if(s.responsable && s.status!=='completado') pendMap[s.responsable]=(pendMap[s.responsable]||0)+1;
+    });
+  });
+  const pendArr = state.responsables.filter(r=>pendMap[r.nombre]>0).sort((a,b)=>pendMap[b.nombre]-pendMap[a.nombre]);
+  const ps = document.getElementById('pending-section');
+  if(pendArr.length) {
+    ps.style.display='block';
+    document.getElementById('pending-grid').innerHTML = pendArr.map(r=>
+      `<div class="pending-card">
+        <div class="pending-avatar" style="background:${r.color}">${r.nombre.charAt(0)}</div>
+        <div><div class="pending-name">${r.nombre}</div><div class="pending-count">${pendMap[r.nombre]} pendiente${pendMap[r.nombre]!==1?'s':''}</div></div>
+      </div>`
+    ).join('');
+  } else ps.style.display='none';
+
+  // Empresa cards
+  const dg = document.getElementById('dashboard-empresa-grid');
+  if(!activas.length) {
+    dg.innerHTML=`<div style="text-align:center;color:#333;font-size:13px;padding:48px 0;border:1px dashed #1E1E1E;border-radius:12px;grid-column:1/-1">No hay empresas activas todavía.</div>`;
+  } else {
+    dg.innerHTML = activas.map(e => empresaCard(e)).join('');
+  }
+}
+
+function circleSVG(pct, color, size=80, stroke=6) {
+  const r = (size-stroke)/2;
+  const circ = 2*Math.PI*r;
+  const offset = circ - (pct/100)*circ;
+  return `<svg width="${size}" height="${size}" style="transform:rotate(-90deg)">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#1E1E1E" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+      stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round"/>
+    <text x="${size/2}" y="${size/2+1}" text-anchor="middle" dominant-baseline="middle"
+      style="fill:#F0EDE8;font-size:${size*.2}px;font-family:Courier New;transform:rotate(90deg);transform-origin:${size/2}px ${size/2}px">
+      ${pct}%
+    </text>
+  </svg>`;
+}
+
+function empresaCard(e) {
+  const pct = calcProgress(e.steps);
+  const fase = PROCESS_TEMPLATE.find(f=>f.faseId===e.faseActual);
+  const dg = getResponsable(e.dgId);
+  return `<div class="empresa-card" onclick="showDetail('${e.id}')" onmouseenter="this.style.borderColor='${e.color}55'" onmouseleave="this.style.borderColor='#1E1E1E'">
+    <div class="empresa-card-header">
+      <div class="empresa-avatar" style="background:${e.color}">${e.nombre.charAt(0)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="empresa-name">${e.nombre}</div>
+        <div class="empresa-industry">${e.industria||'Sin industria'}</div>
+      </div>
+      ${circleSVG(pct,e.color,44,4)}
+    </div>
+    <div class="fase-badge" style="background:${e.color}22;border:1px solid ${e.color}44;color:${e.color}">FASE ${e.faseActual||'00'} · ${fase?.faseName||''}</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+    ${dg?`<div class="empresa-dg">DG: ${dg.nombre}</div>`:''}
+  </div>`;
+}
+
+// ─── EMPRESAS VIEW ────────────────────────────────────────────────────────────
+function renderEmpresasView() {
+  const activas = state.empresas.filter(e=>!e.launched);
+  document.getElementById('empresas-title').textContent = `Empresas en proceso — ${activas.length}`;
+  const g = document.getElementById('empresas-grid');
+  g.innerHTML = activas.length ? activas.map(e=>empresaCard(e)).join('') :
+    `<div style="text-align:center;color:#333;font-size:13px;padding:64px 0;border:1px dashed #1E1E1E;border-radius:12px;grid-column:1/-1">No hay empresas activas.</div>`;
+}
+
+// ─── LANZADAS VIEW ────────────────────────────────────────────────────────────
+function renderLanzadasView() {
+  const lanzadas = state.empresas.filter(e=>e.launched);
+  document.getElementById('lanzadas-title').textContent = `Empresas lanzadas — ${lanzadas.length}`;
+  const g = document.getElementById('lanzadas-grid');
+  g.innerHTML = lanzadas.length ? lanzadas.map(e => {
+    const dg = getResponsable(e.dgId);
+    return `<div class="launched-card" onclick="showDetail('${e.id}')" style="border:1px solid ${e.color}33">
+      <div class="launched-star-bg">★</div>
+      <div class="empresa-card-header">
+        <div class="empresa-avatar" style="background:${e.color}">${e.nombre.charAt(0)}</div>
+        <div><div class="empresa-name">${e.nombre}</div><div class="empresa-industry">${e.industria||''}</div></div>
+      </div>
+      <div class="launched-badge" style="background:${e.color}15;border:1px solid ${e.color}33">
+        <span style="color:${e.color}">★</span><span style="font-size:11px;color:${e.color};font-family:Courier New">LANZADA</span>
+      </div>
+      ${e.fechaLanzamiento?`<div style="font-size:10px;color:#444;margin-top:10px;font-family:Courier New">Lanzada: ${e.fechaLanzamiento}</div>`:''}
+      ${dg?`<div style="font-size:10px;color:#444;margin-top:4px">DG: ${dg.nombre}</div>`:''}
+    </div>`;
+  }).join('') :
+  `<div style="text-align:center;color:#333;font-size:13px;padding:64px 0;border:1px dashed #1E1E1E;border-radius:12px;grid-column:1/-1">Aún no hay empresas lanzadas.</div>`;
+}
+
+// ─── EQUIPO VIEW ──────────────────────────────────────────────────────────────
+function renderEquipoView() {
+  document.getElementById('equipo-title').textContent = `Directorio de Responsables — ${state.responsables.length}`;
+  const activas = state.empresas.filter(e=>!e.launched);
+
+  function getPendientes(nombre) {
+    const res = [];
+    activas.forEach(e => {
+      PROCESS_TEMPLATE.forEach(f => f.secciones.forEach(sec => sec.items.forEach(item => {
+        const s = e.steps[item.id];
+        if(s?.responsable===nombre && s.status!=='completado')
+          res.push({empresa:e.nombre,empresaColor:e.color,label:item.label,status:s.status,fecha:s.fecha});
+      })));
+    });
+    return res;
+  }
+
+  document.getElementById('resp-list').innerHTML = state.responsables.map(r => {
+    const pends = getPendientes(r.nombre);
+    const isOpen = openResps[r.id];
+    return `<div class="resp-row">
+      <div class="resp-header" onclick="toggleResp('${r.id}')">
+        <div class="resp-avatar" style="background:${r.color}">${r.nombre.charAt(0)}</div>
+        <div style="flex:1">
+          <div class="resp-name">${r.nombre}</div>
+          <div class="resp-rol">${r.rol}</div>
+        </div>
+        ${pends.length?`<div class="resp-pending-badge">${pends.length} pendiente${pends.length!==1?'s':''}</div>`:''}
+        <div class="resp-actions">
+          <button class="resp-btn" onclick="event.stopPropagation();openEditRespModal('${r.id}')">✎</button>
+          <button class="resp-btn" onclick="event.stopPropagation();deleteResponsable('${r.id}')">✕</button>
+        </div>
+        <span style="color:#333;font-size:12px;margin-left:8px">${isOpen?'▲':'▼'}</span>
+      </div>
+      <div class="resp-body ${isOpen?'open':''}">
+        ${!pends.length?`<div style="font-size:12px;color:#333;text-align:center;padding:8px 0">Sin pendientes activos ✓</div>`:
+        `<div class="resp-pending-list">${pends.map(p=>`
+          <div class="resp-pending-item">
+            <div class="resp-pending-dot" style="background:${p.empresaColor}"></div>
+            <div class="resp-pending-label">
+              <div class="resp-pending-task">${p.label}</div>
+              <div class="resp-pending-empresa">${p.empresa}</div>
+            </div>
+            ${statusBadge(p.status)}
+            ${p.fecha?`<span style="font-size:10px;color:#444;font-family:Courier New;white-space:nowrap">${p.fecha}</span>`:''}
+          </div>`).join('')}</div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleResp(id) {
+  openResps[id] = !openResps[id];
+  renderEquipoView();
+}
+
+// ─── DETAIL ───────────────────────────────────────────────────────────────────
+function renderDetail() {
+  const e = getEmpresa(currentEmpresaId);
+  if(!e) return;
+  const pct = calcProgress(e.steps);
+  const faseActual = e.faseActual || '00';
+  const fase = PROCESS_TEMPLATE.find(f=>f.faseId===faseActual);
+  const faseColor = fase?.color || '#555';
+  const dg = getResponsable(e.dgId);
+
+  document.getElementById('det-avatar').style.background = e.color;
+  document.getElementById('det-avatar').textContent = e.nombre.charAt(0);
+  document.getElementById('det-name').textContent = e.nombre;
+  document.getElementById('det-industry').textContent = e.industria || '';
+  document.getElementById('det-dg').textContent = dg ? 'DG: '+dg.nombre : '';
+  document.getElementById('det-fase-badge').textContent = `FASE ${faseActual} — ${fase?.faseName||''}`;
+  document.getElementById('det-fase-badge').style.cssText = `background:${faseColor}22;border:1px solid ${faseColor}44;color:${faseColor};border-radius:20px;padding:2px 12px;font-size:10px;font-family:Courier New;letter-spacing:.1em`;
+
+  // Circle
+  const r = 30, circ = 2*Math.PI*r;
+  const arc = document.getElementById('det-circle-arc');
+  arc.style.stroke = e.color;
+  arc.setAttribute('stroke-dashoffset', (circ - pct/100*circ).toFixed(1));
+  document.getElementById('det-circle-text').textContent = pct+'%';
+
+  // Launch button
+  const btnL = document.getElementById('btn-launch');
+  btnL.style.display = (pct===100 && !e.launched) ? 'block' : 'none';
+
+  // Info cards
+  const infoFields = [
+    {label:'Descripción',val:e.descripcion},{label:'Misión',val:e.mision},
+    {label:'Visión',val:e.vision},{label:'Objetivo',val:e.objetivo},
+  ].filter(f=>f.val);
+  document.getElementById('det-info-grid').innerHTML = infoFields.map(f=>
+    `<div class="info-card"><div class="info-card-label">${f.label}</div><div class="info-card-text">${f.val}</div></div>`
+  ).join('');
+
+  // Phase strip
+  document.getElementById('phase-strip').innerHTML = PROCESS_TEMPLATE.map(f => {
+    const fp = calcFaseProgress(e.steps, f.faseId);
+    const isCur = f.faseId===faseActual;
+    return `<div class="phase-strip-item">
+      <div class="phase-strip-name" style="color:${isCur?f.color:'#444'}">${f.faseName}</div>
+      <div class="phase-strip-bar-wrap"><div class="phase-strip-bar" style="width:${fp}%;background:${f.color}"></div></div>
+      <div class="phase-strip-pct">${fp}%</div>
+    </div>`;
+  }).join('');
+
+  renderTracker(e);
+}
+
+function renderTracker(e) {
+  const faseActual = e.faseActual || '00';
+  const tracker = document.getElementById('tracker');
+  tracker.innerHTML = PROCESS_TEMPLATE.map(fase => {
+    const fp = calcFaseProgress(e.steps, fase.faseId);
+    const isCur = fase.faseId===faseActual;
+    const isOpen = openFases[fase.faseId];
+    return `<div class="fase-block" id="fase-block-${fase.faseId}">
+      <div class="fase-header ${isCur?'current':''}" onclick="toggleFase('${fase.faseId}')"
+        style="border-color:${isCur?fase.color+'44':'#1E1E1E'};background:${isCur?fase.color+'08':'#0E0E0E'}">
+        <div class="fase-circle" style="border-color:${fase.color};background:${fp===100?fase.color:'transparent'}">
+          ${fp===100?`<span style="color:#000;font-size:14px">✓</span>`:`<span style="color:${fase.color}">${fase.faseId}</span>`}
+        </div>
+        <div class="fase-info">
+          <div class="fase-name-row">
+            <span class="fase-name">${fase.faseName}</span>
+            <span class="fase-sub">${fase.faseLabel}</span>
+            ${isCur?`<span class="current-badge" style="background:${fase.color}22;color:${fase.color};border:1px solid ${fase.color}44">ACTUAL</span>`:''}
+          </div>
+          <div class="fase-prog-row">
+            <div class="fase-prog-bar-wrap"><div class="fase-prog-bar" style="width:${fp}%;background:${fase.color}"></div></div>
+            <span class="fase-prog-pct">${fp}%</span>
+          </div>
+        </div>
+        <span class="fase-chevron">${isOpen?'▲':'▼'}</span>
+      </div>
+      ${isOpen?`<div class="fase-body">
+        ${fase.secciones.map(sec=>`
+          <div class="seccion-header"><div class="seccion-title" style="color:${fase.color}">${sec.titulo}</div></div>
+          ${sec.items.map(item => renderStepRow(item, e.steps[item.id]||{status:'pendiente',responsable:'',fecha:'',notas:''}, fase.color)).join('')}
+        `).join('')}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function renderStepRow(item, s, color) {
+  const dotColors = {pendiente:'#555','en progreso':'#C8A96E',completado:'#5BA89A',bloqueado:'#C8516A'};
+  const dotColor = dotColors[s.status]||'#555';
+  const isOpen = openSteps[item.id];
+  const completed = s.status==='completado';
+  return `<div class="step-row">
+    <div class="step-summary" onclick="toggleStep('${item.id}')">
+      <div class="step-dot" style="background:${dotColor};${completed?'box-shadow:0 0 6px '+dotColor:''}"></div>
+      <div class="step-label" style="color:${completed?'#666':'#CCC'};text-decoration:${completed?'line-through':'none'}">${item.label}</div>
+      ${statusBadge(s.status)}
+      ${s.responsable?`<span class="step-resp">${s.responsable}</span>`:''}
+      ${s.fecha?`<span class="step-date">${s.fecha}</span>`:''}
+      <span class="step-chevron">${isOpen?'▲':'▼'}</span>
+    </div>
+    <div class="step-detail ${isOpen?'open':''}">
+      <div class="step-detalle-text">${item.detalle}</div>
+      <div class="step-form-grid">
+        <div>
+          <div class="field-label">Estatus</div>
+          <select class="field-input" onchange="updateStep('${item.id}','status',this.value)">
+            ${['pendiente','en progreso','completado','bloqueado'].map(o=>`<option value="${o}" ${s.status===o?'selected':''}>${o.charAt(0).toUpperCase()+o.slice(1)}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <div class="field-label">Responsable</div>
+          <select class="field-input" onchange="updateStep('${item.id}','responsable',this.value)">
+            <option value="">Sin asignar</option>
+            ${state.responsables.map(r=>`<option value="${r.nombre}" ${s.responsable===r.nombre?'selected':''}>${r.nombre}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <div class="field-label">Fecha compromiso</div>
+          <input type="date" class="field-input" value="${s.fecha||''}" onchange="updateStep('${item.id}','fecha',this.value)"/>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Notas</div>
+        <textarea class="field-input field-textarea" placeholder="Notas o contexto adicional..." onchange="updateStep('${item.id}','notas',this.value)">${s.notas||''}</textarea>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleFase(faseId) {
+  openFases[faseId] = !openFases[faseId];
+  const e = getEmpresa(currentEmpresaId);
+  if(e) renderTracker(e);
+}
+
+function toggleStep(itemId) {
+  openSteps[itemId] = !openSteps[itemId];
+  const e = getEmpresa(currentEmpresaId);
+  if(e) renderTracker(e);
+}
+
+function updateStep(itemId, field, value) {
+  const e = getEmpresa(currentEmpresaId);
+  if(!e) return;
+  if(!e.steps[itemId]) e.steps[itemId] = {status:'pendiente',responsable:'',fecha:'',notas:''};
+  e.steps[itemId][field] = value;
+  e.faseActual = getCurrentFase(e.steps);
+  saveState();
+  renderDetail();
+}
+
+// ─── MODALS ───────────────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).style.display='flex'; }
+function closeModal(id) { document.getElementById(id).style.display='none'; }
+function closeModalOnBg(e, id) { if(e.target===e.currentTarget) closeModal(id); }
+
+function buildColorSwatches(containerId, selectedC, onSelect) {
+  document.getElementById(containerId).innerHTML = COLORS.map(c=>
+    `<div class="color-swatch ${c===selectedC?'selected':''}" style="background:${c}" onclick="${onSelect}('${c}')"></div>`
+  ).join('');
+}
+
+function selectColor(c) {
+  selectedColor = c;
+  buildColorSwatches('color-swatches', c, 'selectColor');
+}
+function selectRespColor(c) {
+  selectedRespColor = c;
+  buildColorSwatches('resp-color-swatches', c, 'selectRespColor');
+}
+
+function fillDgSelect(selectedId) {
+  const sel = document.getElementById('emp-dg');
+  sel.innerHTML = `<option value="">Sin asignar</option>` +
+    state.responsables.map(r=>`<option value="${r.id}" ${r.id===selectedId?'selected':''}>${r.nombre}</option>`).join('');
+}
+
+function openNewEmpresaModal() {
+  editingEmpresaId = null;
+  selectedColor = "#C8A96E";
+  document.getElementById('modal-empresa-title').textContent = 'Nueva Empresa';
+  document.getElementById('btn-save-empresa').textContent = 'Crear Empresa';
+  document.getElementById('btn-save-empresa').style.background = '#C8A96E';
+  ['nombre','industria','descripcion','mision','vision','objetivo'].forEach(f => document.getElementById('emp-'+f).value='');
+  document.getElementById('emp-fecha').value = new Date().toISOString().slice(0,10);
+  fillDgSelect('');
+  buildColorSwatches('color-swatches', selectedColor, 'selectColor');
+  openModal('modal-empresa');
+}
+
+function openEditEmpresaModal() {
+  const e = getEmpresa(currentEmpresaId);
+  if(!e) return;
+  editingEmpresaId = e.id;
+  selectedColor = e.color || '#C8A96E';
+  document.getElementById('modal-empresa-title').textContent = 'Editar Empresa';
+  document.getElementById('btn-save-empresa').textContent = 'Guardar';
+  document.getElementById('btn-save-empresa').style.background = e.color;
+  document.getElementById('emp-nombre').value = e.nombre||'';
+  document.getElementById('emp-industria').value = e.industria||'';
+  document.getElementById('emp-descripcion').value = e.descripcion||'';
+  document.getElementById('emp-mision').value = e.mision||'';
+  document.getElementById('emp-vision').value = e.vision||'';
+  document.getElementById('emp-objetivo').value = e.objetivo||'';
+  document.getElementById('emp-fecha').value = e.fechaInicio||'';
+  fillDgSelect(e.dgId||'');
+  buildColorSwatches('color-swatches', selectedColor, 'selectColor');
+  openModal('modal-empresa');
+}
+
+function saveEmpresa() {
+  const nombre = document.getElementById('emp-nombre').value.trim();
+  if(!nombre) return;
+  const form = {
+    nombre, industria:document.getElementById('emp-industria').value,
+    descripcion:document.getElementById('emp-descripcion').value,
+    mision:document.getElementById('emp-mision').value,
+    vision:document.getElementById('emp-vision').value,
+    objetivo:document.getElementById('emp-objetivo').value,
+    dgId:document.getElementById('emp-dg').value,
+    color:selectedColor,
+    fechaInicio:document.getElementById('emp-fecha').value,
+  };
+  if(editingEmpresaId) {
+    const idx = state.empresas.findIndex(e=>e.id===editingEmpresaId);
+    if(idx>=0) Object.assign(state.empresas[idx], form);
+  } else {
+    const id = 'e_'+Date.now();
+    state.empresas.push({id, ...form, steps:buildSteps(), faseActual:'00', launched:false, fechaCreacion:new Date().toISOString().slice(0,10)});
+  }
+  saveState();
+  closeModal('modal-empresa');
+  updateBadges();
+  if(editingEmpresaId && currentEmpresaId===editingEmpresaId) renderDetail();
+  else renderCurrentView();
+}
+
+function openAddRespModal() {
+  editingRespId = null;
+  selectedRespColor = '#C8A96E';
+  document.getElementById('modal-resp-title').textContent = 'Nuevo Responsable';
+  document.getElementById('btn-save-resp').textContent = 'Agregar';
+  document.getElementById('btn-save-resp').style.background = '#C8A96E';
+  document.getElementById('resp-nombre').value='';
+  document.getElementById('resp-rol').value='';
+  buildColorSwatches('resp-color-swatches', selectedRespColor, 'selectRespColor');
+  openModal('modal-resp');
+}
+
+function openEditRespModal(id) {
+  const r = getResponsable(id);
+  if(!r) return;
+  editingRespId = id;
+  selectedRespColor = r.color||'#C8A96E';
+  document.getElementById('modal-resp-title').textContent = 'Editar Responsable';
+  document.getElementById('btn-save-resp').textContent = 'Guardar';
+  document.getElementById('btn-save-resp').style.background = r.color;
+  document.getElementById('resp-nombre').value=r.nombre||'';
+  document.getElementById('resp-rol').value=r.rol||'';
+  buildColorSwatches('resp-color-swatches', selectedRespColor, 'selectRespColor');
+  openModal('modal-resp');
+}
+
+function saveResponsable() {
+  const nombre = document.getElementById('resp-nombre').value.trim();
+  if(!nombre) return;
+  const form = {nombre, rol:document.getElementById('resp-rol').value, color:selectedRespColor};
+  if(editingRespId) {
+    const idx = state.responsables.findIndex(r=>r.id===editingRespId);
+    if(idx>=0) Object.assign(state.responsables[idx], form);
+  } else {
+    state.responsables.push({id:'r_'+Date.now(), ...form});
+  }
+  saveState();
+  closeModal('modal-resp');
+  renderEquipoView();
+}
+
+function deleteResponsable(id) {
+  state.responsables = state.responsables.filter(r=>r.id!==id);
+  saveState();
+  renderEquipoView();
+}
+
+function confirmLaunch() {
+  const e = getEmpresa(currentEmpresaId);
+  if(!e) return;
+  document.getElementById('launch-confirm-text').innerHTML =
+    `¿Confirmas que <strong style="color:#F0EDE8">${e.nombre}</strong> ha completado todas las fases y está lista para moverse a <strong style="color:#5BA89A">Lanzadas</strong>?`;
+  openModal('modal-launch');
+}
+
+function doLaunch() {
+  const e = getEmpresa(currentEmpresaId);
+  if(!e) return;
+  e.launched = true;
+  e.fechaLanzamiento = new Date().toISOString().slice(0,10);
+  saveState();
+  closeModal('modal-launch');
+  backToDashboard();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderCurrentView();
+</script>
+</body>
+</html>
